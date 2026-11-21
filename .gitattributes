@@ -1,0 +1,8 @@
+# VBA editor needs CRLF line endings on import - store files byte-for-byte
+*.bas -text
+*.cls -text
+*.frm -text
+*.frx binary
+*.xlsx binary
+*.xlsb binary
+*.zip binary

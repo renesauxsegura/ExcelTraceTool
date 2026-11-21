@@ -1,0 +1,6 @@
+# Excel lock/temp files
+~$*
+*.tmp
+
+# Personal Macro Workbook backup (may hold unrelated macros)
+PERSONAL_backup_*.XLSB
