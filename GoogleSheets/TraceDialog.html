@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html>
+<head>
+<base target="_top">
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 12px "Segoe UI", Roboto, Arial, sans-serif; color: #222; outline: none; }
+  #bar { display: flex; align-items: center; gap: 8px; padding: 2px 8px 4px; }
+  #title { font-weight: 600; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #size { font: inherit; font-size: 11px; padding: 1px 8px; cursor: pointer; }
+  #hint { color: #888; font-size: 11px; padding: 0 8px 4px; white-space: nowrap; overflow: hidden; }
+  #formula { padding: 3px 8px; white-space: nowrap; overflow: hidden; color: #3c3c3c;
+             border-top: 1px solid #eee; border-bottom: 1px solid #ddd; font-family: Consolas, "Roboto Mono", monospace; }
+  #formula b { color: #1565c0; }
+  #list { overflow-y: auto; height: calc(100vh - 92px); }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  td { padding: 2px 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: default; }
+  td.a { width: 32%; } td.v { width: 20%; }
+  tr.sel td { background: #1a73e8; color: #fff; }
+  tr.dim td { color: #999; }
+  #msg { padding: 6px 8px; color: #666; }
+  #busy { position: fixed; right: 8px; bottom: 4px; color: #888; font-size: 11px; display: none; }
+</style>
+</head>
+<body tabindex="0">
+  <div id="bar"><div id="title"></div><button id="size" tabindex="-1">Enlarge</button></div>
+  <div id="hint">&uarr;&darr; move &amp; jump &nbsp; Enter stay &nbsp; Esc return &nbsp; &rarr; drill in &nbsp; &larr; back</div>
+  <div id="formula"></div>
+  <div id="list"><table><tbody id="rows"></tbody></table><div id="msg"></div></div>
+  <div id="busy">working&hellip;</div>
+
+<script>
+  var data = <?!= dataJson ?>;
+  var origin = data.origin;
+  var trail = [];   // drill-in stack (not "history": that name is the browser's own)
+  var sel = 0;
+  var navTimer = null;
+  var enlarged = false;
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+
+  function render(d) {
+    data = d;
+    sel = 0;
+    document.getElementById('title').textContent = d.title;
+    var html = '';
+    d.rows.forEach(function (r, i) {
+      html += '<tr data-i="' + i + '"' + (r.a1 ? '' : ' class="dim"') + '>' +
+              '<td class="a" title="' + esc(r.addr) + '">' + esc(r.addr) + '</td>' +
+              '<td class="v" title="' + esc(r.value) + '">' + esc(r.value) + '</td>' +
+              '<td title="' + esc(r.formula) + '">' + esc(r.formula) + '</td></tr>';
+    });
+    document.getElementById('rows').innerHTML = html;
+    document.getElementById('msg').textContent =
+      d.rows.length <= 1 ? 'No ' + d.mode.toLowerCase() + ' found for ' + d.rows[0].addr + '.' : '';
+    select(0, false);
+    document.body.focus();
+  }
+
+  // Formula strip: precedents always show the starting cell's formula; dependents show each row's own.
+  function showFormula() {
+    var r = data.rows[sel];
+    var base = data.mode === 'Precedents' ? data.rows[0].formula : r.formula;
+    var el = document.getElementById('formula');
+    var ok = sel > 0 && r.hiStart >= 0 && r.hiText && base.substr(r.hiStart, r.hiText.length) === r.hiText;
+    if (!ok) { el.textContent = base; el.scrollLeft = 0; return; }
+    el.innerHTML = esc(base.slice(0, r.hiStart)) + '<b id="hi">' + esc(r.hiText) + '</b>' +
+                   esc(base.slice(r.hiStart + r.hiText.length));
+    var hi = document.getElementById('hi');
+    el.scrollLeft = Math.max(0, hi.offsetLeft - el.clientWidth / 3);
+  }
+
+  function select(i, jump) {
+    if (i < 0 || i >= data.rows.length) return;
+    var trs = document.querySelectorAll('#rows tr');
+    if (trs[sel]) trs[sel].classList.remove('sel');
+    sel = i;
+    trs[sel].classList.add('sel');
+    trs[sel].scrollIntoView({ block: 'nearest' });
+    showFormula();
+    if (jump) {
+      clearTimeout(navTimer);
+      navTimer = setTimeout(function () {
+        var r = data.rows[sel];
+        if (r.a1) google.script.run.goTo(r.sheet, r.a1);
+      }, 120);
+    }
+  }
+
+  function busy(on) { document.getElementById('busy').style.display = on ? 'block' : 'none'; }
+
+  function retrace(mode, sheet, a1, pushHistory) {
+    busy(true);
+    google.script.run
+      .withSuccessHandler(function (d) { busy(false); if (pushHistory) trail.push(pushHistory); render(d); })
+      .withFailureHandler(function (e) { busy(false); alert(e.message || e); })
+      .trace(mode, sheet, a1);
+  }
+
+  function drillIn() {
+    var r = data.rows[sel];
+    if (!r.a1 || sel === 0) return;
+    var first = r.a1.split(':')[0];
+    retrace(data.mode, r.sheet, first, { sheet: data.rows[0].sheet, a1: data.rows[0].a1 });
+  }
+
+  function drillBack() {
+    var h = trail.pop();
+    if (h) retrace(data.mode, h.sheet, h.a1, null);
+  }
+
+  function closeReturning() {
+    google.script.run
+      .withSuccessHandler(function () { google.script.host.close(); })
+      .withFailureHandler(function () { google.script.host.close(); })
+      .goTo(origin.sheet, origin.a1);
+  }
+
+  document.addEventListener('keydown', function (e) {
+    switch (e.key) {
+      case 'ArrowDown': select(sel + 1, true); break;
+      case 'ArrowUp': select(sel - 1, true); break;
+      case 'ArrowRight': drillIn(); break;
+      case 'ArrowLeft': drillBack(); break;
+      case 'Enter': google.script.host.close(); break;
+      case 'Escape': closeReturning(); break;
+      default: return;
+    }
+    e.preventDefault();
+  });
+
+  document.getElementById('rows').addEventListener('click', function (e) {
+    var tr = e.target.closest('tr');
+    if (tr) select(+tr.getAttribute('data-i'), true);
+    document.body.focus();
+  });
+  document.getElementById('rows').addEventListener('dblclick', function () { drillIn(); });
+
+  document.getElementById('size').addEventListener('click', function () {
+    enlarged = !enlarged;
+    google.script.host.setWidth(enlarged ? 900 : 560);
+    google.script.host.setHeight(enlarged ? 560 : 320);
+    this.textContent = enlarged ? 'Shrink' : 'Enlarge';
+    document.body.focus();
+  });
+
+  render(data);
+  window.focus();
+</script>
+</body>
+</html>

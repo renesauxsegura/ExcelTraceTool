@@ -1,0 +1,22 @@
+{
+  "timeZone": "America/Los_Angeles",
+  "dependencies": {},
+  "exceptionLogging": "STACKDRIVER",
+  "runtimeVersion": "V8",
+  "oauthScopes": [
+    "https://www.googleapis.com/auth/spreadsheets.currentonly",
+    "https://www.googleapis.com/auth/script.container.ui"
+  ],
+  "sheets": {
+    "macros": [
+      { "menuName": "Trace precedents", "functionName": "tracePrecedents", "defaultShortcut": "Ctrl+Alt+Shift+9" },
+      { "menuName": "Trace dependents", "functionName": "traceDependents", "defaultShortcut": "Ctrl+Alt+Shift+0" },
+      { "menuName": "Number format", "functionName": "formatNumber", "defaultShortcut": "Ctrl+Alt+Shift+1" },
+      { "menuName": "Colour code", "functionName": "colourCode", "defaultShortcut": "Ctrl+Alt+Shift+2" },
+      { "menuName": "Add a decimal", "functionName": "increaseDecimal", "defaultShortcut": "Ctrl+Alt+Shift+3" },
+      { "menuName": "Remove a decimal", "functionName": "decreaseDecimal", "defaultShortcut": "Ctrl+Alt+Shift+4" },
+      { "menuName": "Percent format", "functionName": "formatPercent", "defaultShortcut": "Ctrl+Alt+Shift+5" },
+      { "menuName": "Multiple format", "functionName": "formatMultiple", "defaultShortcut": "Ctrl+Alt+Shift+8" }
+    ]
+  }
+}

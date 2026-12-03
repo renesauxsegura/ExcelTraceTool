@@ -6,3 +6,6 @@
 *.xlsx binary
 *.xlsb binary
 *.zip binary
+*.cmd -text
+*.ps1 -text
+*.xlam binary

@@ -1,0 +1,46 @@
+<customUI xmlns="http://schemas.microsoft.com/office/2009/07/customui">
+  <ribbon>
+    <tabs>
+      <tab id="tabTraceTool" label="Trace Tool">
+        <group id="grpTrace" label="Trace">
+          <button id="btnPrec" label="Precedents" size="large" imageMso="TracePrecedents"
+                  screentip="Trace precedents (Ctrl+Shift+[)" tag="TracePrecedentsHotkey" onAction="Ribbon_Run"/>
+          <button id="btnDep" label="Dependents" size="large" imageMso="TraceDependents"
+                  screentip="Trace dependents (Ctrl+Shift+])" tag="TraceDependentsHotkey" onAction="Ribbon_Run"/>
+        </group>
+        <group id="grpFormat" label="Format">
+          <button id="btnColor" label="Colour code" size="large" imageMso="FontColorPicker"
+                  screentip="Colour-code inputs, formulas and links (Ctrl+Alt+A)" tag="ColorCodeCells" onAction="Ribbon_Run"/>
+          <button id="btnNum" label="Number" imageMso="CommaStyle"
+                  screentip="Number format (Ctrl+Shift+1)" tag="FormatNumber" onAction="Ribbon_Run"/>
+          <button id="btnPct" label="Percent" imageMso="PercentStyle"
+                  screentip="Percent format (Ctrl+Shift+5)" tag="FormatPercent" onAction="Ribbon_Run"/>
+          <button id="btnMult" label="Multiple" imageMso="NumberFormatGallery"
+                  screentip="Multiple format 0.0x (Ctrl+Shift+8)" tag="FormatMultiple" onAction="Ribbon_Run"/>
+          <button id="btnDecUp" label="Add decimal" imageMso="DecimalsIncrease"
+                  screentip="Add a decimal place (Ctrl+,)" tag="IncreaseDecimal" onAction="Ribbon_Run"/>
+          <button id="btnDecDn" label="Remove decimal" imageMso="DecimalsDecrease"
+                  screentip="Remove a decimal place (Ctrl+.)" tag="DecreaseDecimal" onAction="Ribbon_Run"/>
+        </group>
+        <group id="grpBorders" label="Borders">
+          <button id="btnBOut" label="Outside" imageMso="BorderOutside"
+                  screentip="Outside border cycle (Ctrl+Alt+Shift+7)" tag="OutsideBorderCycle" onAction="Ribbon_Run"/>
+          <button id="btnBTop" label="Top" imageMso="BorderTop"
+                  screentip="Top border cycle (Ctrl+Alt+Shift+Up)" tag="TopBorderCycle" onAction="Ribbon_Run"/>
+          <button id="btnBBot" label="Bottom" imageMso="BorderBottom"
+                  screentip="Bottom border cycle (Ctrl+Alt+Shift+Down)" tag="BottomBorderCycle" onAction="Ribbon_Run"/>
+          <button id="btnBLeft" label="Left" imageMso="BorderLeft"
+                  screentip="Left border cycle (Ctrl+Alt+Shift+Left)" tag="LeftBorderCycle" onAction="Ribbon_Run"/>
+          <button id="btnBRight" label="Right" imageMso="BorderRight"
+                  screentip="Right border cycle (Ctrl+Alt+Shift+Right)" tag="RightBorderCycle" onAction="Ribbon_Run"/>
+          <button id="btnBNone" label="Clear" imageMso="BorderNone"
+                  screentip="Clear all borders (Ctrl+Alt+Shift+-)" tag="ClearAllBorders" onAction="Ribbon_Run"/>
+        </group>
+        <group id="grpHelp" label="Help">
+          <button id="btnKeys" label="Shortcuts" size="large" imageMso="Help"
+                  screentip="List every keyboard shortcut" onAction="Ribbon_Shortcuts"/>
+        </group>
+      </tab>
+    </tabs>
+  </ribbon>
+</customUI>

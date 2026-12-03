@@ -1,0 +1,29 @@
+TRACE TOOL FOR EXCEL (Windows)
+==============================
+
+INSTALL (about 1 minute)
+  1. Unzip this folder (right-click the zip > Extract All). Don't run it from inside the zip.
+  2. Double-click "Install Trace Tool.cmd".
+     - If Windows shows "Windows protected your PC", click "More info" > "Run anyway".
+     - If it asks "Do you want to run this file?", click "Run".
+  3. Restart Excel. You'll see a new "Trace Tool" tab on the ribbon.
+
+SHORTCUTS
+  Ctrl+Shift+[         Trace precedents
+  Ctrl+Shift+]         Trace dependents
+  Ctrl+Alt+A           Colour-code inputs (blue) / formulas (black) / other sheets (green) / other files (red)
+  Ctrl+Shift+1 / 5 / 8 Number / percent / multiple (0.0x) format
+  Ctrl+,  /  Ctrl+.    Add / remove a decimal
+  Ctrl+Alt+Shift+7     Outside border cycle (arrow keys = top/bottom/left/right, "-" = clear)
+
+  In the trace pop-up: Up/Down to move (Excel jumps there), Right to drill in, Left to go back,
+  Enter to close and stay, the X to close and return to where you started.
+
+UNINSTALL
+  Double-click "Uninstall Trace Tool.cmd" (or File > Options > Add-ins > Go... and untick Trace Tool).
+
+NOTES
+  - Windows Excel 2016 or later (including Microsoft 365). Not for Excel on Mac or the web.
+  - Meant for personal computers. Company laptops often block add-ins with macros.
+  - If you already installed the older version into PERSONAL.XLSB, remove those modules
+    (or skip this installer) so the two copies don't both grab the same shortcuts.
