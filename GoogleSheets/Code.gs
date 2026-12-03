@@ -39,8 +39,10 @@ function tracePrecedents() { openTrace_('Precedents'); }
 function traceDependents() { openTrace_('Dependents'); }
 
 function openTrace_(mode) {
-  var cell = SpreadsheetApp.getCurrentCell();
-  if (!cell) { var r = SpreadsheetApp.getActiveRange(); if (!r) return; cell = r.getCell(1, 1); }
+  // (getCurrentCell() would be nicer, but it isn't allowed with the "this spreadsheet only" permission)
+  var range = SpreadsheetApp.getActiveRange();
+  if (!range) return;
+  var cell = range.getCell(1, 1);
   var boot = {
     mode: mode,
     origin: { sheet: cell.getSheet().getName(), a1: cell.getA1Notation() },
@@ -109,8 +111,8 @@ function applyFormat_(fmt) {
 }
 
 function stepDecimals_(delta) {
-  var cur = SpreadsheetApp.getCurrentCell();
-  var fmt = cur ? cur.getNumberFormat() : '';
+  var cur = SpreadsheetApp.getActiveRange();
+  var fmt = cur ? cur.getCell(1, 1).getNumberFormat() : '';
   if (!fmt || fmt === 'General' || fmt === '0.###############') fmt = FMT_NUM;
   var next = shiftDecimals(fmt, delta);
   activeRanges_().forEach(function (r) { r.setNumberFormat(next); });
