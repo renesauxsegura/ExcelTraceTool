@@ -58,21 +58,20 @@ have keyboard shortcuts, and publishing one requires Google's review. The templa
 ## Differences from the Excel version
 
 - Shortcuts use Ctrl+Alt+Shift + number (see above).
-- The pop-up is a small window inside the page; each jump takes a moment because the script runs on
-  Google's servers.
-- **Tracing dependents** scans every formula in the file, so on big models it can take a few seconds.
+- Opening the pop-up takes a second or two: the script reads the whole spreadsheet once. After that,
+  tracing, drilling in (→) and going back (←) happen instantly inside the pop-up. Moving through
+  the list jumps the sheet in the background, which can lag slightly behind fast key presses.
+- The pop-up works from a snapshot taken when it opened. Close and reopen it after editing formulas.
 - `INDIRECT` / `OFFSET` / `INDEX` show as "dynamic reference" and can't be followed;
   `IMPORTRANGE` shows as "another file".
 - Border cycles aren't included yet.
-- Not yet tested inside a live Google Sheet. The parser has automated tests and the pop-up was
-  tested in a browser with sample data.
 
 ## Files
 
 | File | What it is |
 |---|---|
-| `Code.gs` | Menu, tracing, formatting |
-| `Parser.gs` | Formula parsing (same logic as the Excel version) |
+| `Code.gs` | Menu, spreadsheet snapshot for the pop-up, formatting |
+| `Parser.gs` | Formula parsing (same logic as the Excel version) and the trace engine the pop-up runs |
 | `TraceDialog.html` | The trace pop-up |
 | `appsscript.json` | Permissions and keyboard shortcuts |
 | `test/parser.test.js` | Parser tests: `node GoogleSheets/test/parser.test.js` |

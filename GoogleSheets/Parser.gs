@@ -188,11 +188,140 @@ function adjustSection_(s, delta) {
   return s.slice(0, lastPos) + s.slice(lastPos + 1);
 }
 
+/**
+ * Trace engine that works on a snapshot of the whole spreadsheet, so the pop-up can trace,
+ * drill in and go back without asking the server again (each server call costs ~1 second).
+ *   snap = { sheets: [{ name, hidden, f: formulas[][], d: displayValues[][] }],
+ *            names:  { UPPERCASE_NAME: { name, sheet, a1 } } }
+ *   makeTracer(snap).trace('Precedents' | 'Dependents', sheetName, a1)
+ *     -> { mode, title, rows: [{ addr, sheet, a1, value, formula, hiStart, hiText }] }
+ *   Row 0 is the cell itself. Rows without a1 can't be jumped to (dynamic / external / missing).
+ */
+function makeTracer(snap) {
+  var byName = {};
+  snap.sheets.forEach(function (s) { byName[s.name.toUpperCase()] = s; });
+  var names = {};
+  Object.keys(snap.names || {}).forEach(function (k) {
+    var n = snap.names[k];
+    names[k] = { name: n.name, sheet: n.sheet, a1: n.a1, b: parseBounds(n.a1) };
+  });
+  var tokCache = {};
+  function tokens(f) {
+    var t = tokCache[f];
+    if (!t) {
+      t = tokCache[f] = tokenizeFormula(f);
+      t.forEach(function (k) { if (k.kind === 'CELL') k.b = parseBounds(k.address); });
+    }
+    return t;
+  }
+  function cellAt(sh, r, c) {
+    var dr = sh.d[r - 1], fr = sh.f[r - 1];
+    var d = dr && dr[c - 1] != null ? String(dr[c - 1]) : '';
+    var f = fr && fr[c - 1] ? fr[c - 1] : '';
+    return { value: d, formula: f || d };
+  }
+  function quoteSheet(n) { return /^[A-Za-z_][A-Za-z0-9_]*$/.test(n) ? n : "'" + n.replace(/'/g, "''") + "'"; }
+  function label(sheetName, a1, host) { return (sheetName.toUpperCase() === host.toUpperCase() ? '' : quoteSheet(sheetName) + '!') + a1; }
+  function isMulti(b) { return b.r1 !== b.r2 || b.c1 !== b.c2; }
+
+  function precedents(sh, formula) {
+    var rows = [];
+    tokens(formula).forEach(function (t) {
+      var row = { addr: t.text, sheet: null, a1: null, value: '', formula: '', hiStart: t.start, hiText: t.text };
+      var target = null, a1 = null, b = null;
+      if (t.kind === 'EXTERNAL') { row.value = '(another file)'; row.formula = t.text; }
+      else if (t.kind === 'DYNAMIC') { row.value = '(dynamic reference)'; row.formula = t.text; }
+      else if (t.kind === 'NAME') {
+        var n = names[t.name.toUpperCase()];
+        if (!n || !n.b) return;                    // not a named range (e.g. a LET variable) - skip it
+        target = byName[n.sheet.toUpperCase()]; a1 = n.a1; b = n.b;
+        row.addr = t.name + '  (' + label(n.sheet, a1, sh.name) + ')';
+        if (!target) row.value = '(sheet not found)';
+      } else {
+        target = t.sheet ? byName[t.sheet.toUpperCase()] : sh;
+        a1 = t.address; b = t.b;
+        if (!target) row.value = '(sheet not found)';
+        else row.addr = label(target.name, a1, sh.name);
+      }
+      if (target && b) {
+        var first = cellAt(target, b.r1, b.c1);
+        row.sheet = target.name; row.a1 = a1;
+        row.value = first.value + (isMulti(b) ? '  …' : '');
+        row.formula = first.formula;
+      }
+      rows.push(row);
+    });
+    return rows;
+  }
+
+  function dependents(sh, row, col) {
+    var tName = sh.name.toUpperCase();
+    var order = [sh].concat(snap.sheets.filter(function (s) { return s !== sh; }));
+    var rows = [];
+    order.forEach(function (s) {
+      var fName = s.name.toUpperCase();
+      for (var r = 0; r < s.f.length; r++) {
+        var fr = s.f[r];
+        for (var c = 0; c < fr.length; c++) {
+          var f = fr[c];
+          if (!f) continue;
+          if (s === sh && r + 1 === row && c + 1 === col) continue;   // the cell itself
+          var hit = null, toks = tokens(f);
+          for (var i = 0; i < toks.length && !hit; i++) {
+            var t = toks[i];
+            if (t.kind === 'CELL') {
+              if ((t.sheet ? t.sheet.toUpperCase() : fName) === tName && boundsContain(t.b, row, col)) hit = t;
+            } else if (t.kind === 'NAME') {
+              var n = names[t.name.toUpperCase()];
+              if (n && n.sheet.toUpperCase() === tName && boundsContain(n.b, row, col)) hit = t;
+            }
+          }
+          if (!hit) continue;
+          var a1 = colNumToLetters(c + 1) + (r + 1);
+          rows.push({
+            addr: s.name + '!' + a1 + (s.hidden ? '  [hidden]' : ''),
+            sheet: s.name, a1: a1, value: s.d[r] ? String(s.d[r][c]) : '', formula: f,
+            hiStart: hit.start, hiText: hit.text
+          });
+        }
+      }
+    });
+    return rows;
+  }
+
+  function trace(mode, sheetName, a1) {
+    var sh = byName[String(sheetName).toUpperCase()];
+    if (!sh) throw new Error('Sheet not found: ' + sheetName);
+    var b = parseBounds(String(a1).split(':')[0]);
+    var at = cellAt(sh, b.r1, b.c1);
+    var cellA1 = colNumToLetters(b.c1) + b.r1;
+    var self = { addr: sh.name + '!' + cellA1, sheet: sh.name, a1: cellA1, value: at.value,
+                 formula: at.formula, hiStart: -1, hiText: '' };
+    var f = (sh.f[b.r1 - 1] || [])[b.c1 - 1] || '';
+    var rows = mode === 'Precedents' ? (f ? precedents(sh, f) : []) : dependents(sh, b.r1, b.c1);
+    rows.unshift(self);
+    return { mode: mode, title: mode + ' of ' + self.addr, rows: rows };
+  }
+
+  return { trace: trace };
+}
+
+/** The parser + trace engine as JavaScript source, so the pop-up can run it in the browser. */
+function parserSource() {
+  var vars = 'var TT_CELL = ' + JSON.stringify(TT_CELL) + ';\n' +
+    'var TT_REF_RE = ' + TT_REF_RE.toString() + ';\n' +
+    'var TT_DYN_RE = ' + TT_DYN_RE.toString() + ';\n' +
+    'var TT_ADDR_RE = ' + TT_ADDR_RE.toString() + ';\n' +
+    'var TT_KEYWORDS = ' + JSON.stringify(TT_KEYWORDS) + ';\n';
+  return vars + [maskStrings, tokenizeFormula, colLettersToNum, colNumToLetters, parseBounds,
+    boundsContain, makeTracer].map(function (fn) { return fn.toString(); }).join('\n');
+}
+
 // Lets Node load this file for the tests; Apps Script ignores it.
 if (typeof module !== 'undefined') {
   module.exports = {
     tokenizeFormula: tokenizeFormula, parseBounds: parseBounds, boundsContain: boundsContain,
     classifyCell: classifyCell, shiftDecimals: shiftDecimals, colNumToLetters: colNumToLetters,
-    maskStrings: maskStrings
+    maskStrings: maskStrings, makeTracer: makeTracer, parserSource: parserSource
   };
 }

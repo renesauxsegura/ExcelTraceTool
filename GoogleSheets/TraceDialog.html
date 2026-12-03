@@ -19,7 +19,6 @@
   tr.sel td { background: #1a73e8; color: #fff; }
   tr.dim td { color: #999; }
   #msg { padding: 6px 8px; color: #666; }
-  #busy { position: fixed; right: 8px; bottom: 4px; color: #888; font-size: 11px; display: none; }
 </style>
 </head>
 <body tabindex="0">
@@ -27,11 +26,15 @@
   <div id="hint">&uarr;&darr; move &amp; jump &nbsp; Enter stay &nbsp; Esc return &nbsp; &rarr; drill in &nbsp; &larr; back</div>
   <div id="formula"></div>
   <div id="list"><table><tbody id="rows"></tbody></table><div id="msg"></div></div>
-  <div id="busy">working&hellip;</div>
 
 <script>
-  var data = <?!= dataJson ?>;
-  var origin = data.origin;
+  // The parser + trace engine (from Parser.gs) and a snapshot of the spreadsheet: all tracing
+  // happens here in the browser, so drilling in and out is instant.
+  <?!= parserJs ?>
+  var boot = <?!= bootJson ?>;
+  var tracer = makeTracer(boot.snap);
+  var origin = boot.origin;
+  var data = null;
   var trail = [];   // drill-in stack (not "history": that name is the browser's own)
   var sel = 0;
   var navTimer = null;
@@ -91,14 +94,11 @@
     }
   }
 
-  function busy(on) { document.getElementById('busy').style.display = on ? 'block' : 'none'; }
-
   function retrace(mode, sheet, a1, pushHistory) {
-    busy(true);
-    google.script.run
-      .withSuccessHandler(function (d) { busy(false); if (pushHistory) trail.push(pushHistory); render(d); })
-      .withFailureHandler(function (e) { busy(false); alert(e.message || e); })
-      .trace(mode, sheet, a1);
+    var d;
+    try { d = tracer.trace(mode, sheet, a1); } catch (e) { alert(e.message || e); return; }
+    if (pushHistory) trail.push(pushHistory);
+    render(d);
   }
 
   function drillIn() {
@@ -148,7 +148,7 @@
     document.body.focus();
   });
 
-  render(data);
+  render(tracer.trace(boot.mode, origin.sheet, origin.a1));
   window.focus();
 </script>
 </body>

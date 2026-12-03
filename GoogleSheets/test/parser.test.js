@@ -92,5 +92,40 @@ test('add second decimal', () => assert.strictEqual(P.shiftDecimals('0.0%', 1), 
 test('remove decimal', () => assert.strictEqual(P.shiftDecimals('0.0"x";(0.0"x")', -1), '0"x";(0"x")'));
 test('remove from none', () => assert.strictEqual(P.shiftDecimals('#,##0', -1), '#,##0'));
 
+// --- trace engine (runs in the pop-up) ---
+const snap = {
+  sheets: [
+    { name: 'Model', hidden: false,
+      f: [['', '', ''], ['', '', '=Inputs!B2*TaxRate'], ['', '=SUM(C2:C3)', "='Calc Sheet'!A1+C2"], ['', '=INDIRECT("A1")+IMPORTRANGE("x","A1")', '']],
+      d: [['Label', '', ''], ['', '', '25'], ['', '50', '35'], ['', '#REF!', '']] },
+    { name: 'Inputs', hidden: false, f: [['', ''], ['', '']], d: [['', ''], ['', '100']] },
+    { name: 'Calc Sheet', hidden: true, f: [['=Model!C2*0.4']], d: [['10']] },
+    { name: 'Tax', hidden: false, f: [['']], d: [['0.25']] }
+  ],
+  names: { TAXRATE: { name: 'TaxRate', sheet: 'Tax', a1: 'A1' } }
+};
+const T = P.makeTracer(snap);
+const rowsOf = d => d.rows.map(r => [r.addr, r.value, r.a1]);
+test('tracer: self row', () => eq(T.trace('Precedents', 'Model', 'C2').rows[0], { addr: 'Model!C2', sheet: 'Model', a1: 'C2', value: '25', formula: '=Inputs!B2*TaxRate', hiStart: -1, hiText: '' }));
+test('tracer: precedents other sheet + name', () => eq(rowsOf(T.trace('Precedents', 'Model', 'C2')).slice(1),
+  [['Inputs!B2', '100', 'B2'], ['TaxRate  (Tax!A1)', '0.25', 'A1']]));
+test('tracer: precedents range + quoted sheet', () => eq(rowsOf(T.trace('Precedents', 'model', 'C3')).slice(1),
+  [["'Calc Sheet'!A1", '10', 'A1'], ['C2', '25', 'C2']]));
+test('tracer: range shows …', () => eq(rowsOf(T.trace('Precedents', 'Model', 'B3'))[1], ['C2:C3', '25  …', 'C2:C3']));
+test('tracer: highlight position', () => { const r = T.trace('Precedents', 'Model', 'C2').rows[2]; eq([r.hiStart, r.hiText], [11, 'TaxRate']); });
+test('tracer: dynamic + external rows', () => eq(rowsOf(T.trace('Precedents', 'Model', 'B4')).slice(1).map(r => r[1]), ['(dynamic reference)', '(another file)']));
+test('tracer: constant has no precedents', () => eq(T.trace('Precedents', 'Inputs', 'B2').rows.length, 1));
+test('tracer: dependents across sheets, hidden marked', () => eq(rowsOf(T.trace('Dependents', 'Model', 'C2')).slice(1),
+  [['Model!B3', '50', 'B3'], ['Model!C3', '35', 'C3'], ['Calc Sheet!A1  [hidden]', '10', 'A1']]));
+test('tracer: dependents via named range', () => eq(rowsOf(T.trace('Dependents', 'Tax', 'A1')).slice(1), [['Model!C2', '25', 'C2']]));
+test('tracer: drill uses first cell of a range', () => eq(T.trace('Precedents', 'Model', 'C2:C3').rows[0].a1, 'C2'));
+test('tracer: outside data range is blank', () => eq(T.trace('Dependents', 'Model', 'Z99').rows[0].value, ''));
+test('parserSource runs on its own', () => {
+  const src2 = P.parserSource();
+  assert.ok(!/<\//.test(src2), 'contains </');
+  const c2 = {}; vm.createContext(c2); vm.runInContext(src2 + '\nvar out = makeTracer(SNAP).trace("Dependents","Model","C2").rows.length;', Object.assign(c2, { SNAP: JSON.parse(JSON.stringify(snap)) }));
+  eq(c2.out, 4);
+});
+
 console.log(`${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);

@@ -39,164 +39,54 @@ function tracePrecedents() { openTrace_('Precedents'); }
 function traceDependents() { openTrace_('Dependents'); }
 
 function openTrace_(mode) {
-  var range = SpreadsheetApp.getActiveRange();
-  if (!range) return;
-  var cell = range.getCell(1, 1);
-  var data = buildTrace_(mode, cell);
-  data.origin = { sheet: cell.getSheet().getName(), a1: cell.getA1Notation() };
+  var cell = SpreadsheetApp.getCurrentCell();
+  if (!cell) { var r = SpreadsheetApp.getActiveRange(); if (!r) return; cell = r.getCell(1, 1); }
+  var boot = {
+    mode: mode,
+    origin: { sheet: cell.getSheet().getName(), a1: cell.getA1Notation() },
+    snap: snapshot_()
+  };
   var t = HtmlService.createTemplateFromFile('TraceDialog');
-  t.dataJson = JSON.stringify(data);
+  t.bootJson = JSON.stringify(boot).replace(/</g, '\\u003c');   // so text like "</script>" in a cell cannot break the page
+  t.parserJs = parserSource();
   var html = t.evaluate().setWidth(560).setHeight(320);
   SpreadsheetApp.getUi().showModelessDialog(html, 'Trace');
 }
 
-/** Called from the pop-up when you drill in (Right arrow) or back (Left arrow). */
-function trace(mode, sheetName, a1) {
-  var sheet = SpreadsheetApp.getActive().getSheetByName(sheetName);
-  if (!sheet) throw new Error('Sheet not found: ' + sheetName);
-  return buildTrace_(mode, sheet.getRange(a1).getCell(1, 1));
+/**
+ * Reads the whole spreadsheet in one go (2 calls per sheet) so the pop-up can do all the
+ * tracing itself. Much faster than asking Sheets cell by cell.
+ */
+function snapshot_() {
+  var ss = SpreadsheetApp.getActive();
+  var sheets = ss.getSheets().map(function (sh) {
+    var data = sh.getDataRange();
+    return { name: sh.getName(), hidden: sh.isSheetHidden(), f: data.getFormulas(), d: data.getDisplayValues() };
+  });
+  var names = {};
+  ss.getNamedRanges().forEach(function (nr) {
+    var r = nr.getRange();
+    names[nr.getName().toUpperCase()] = { name: nr.getName(), sheet: r.getSheet().getName(), a1: r.getA1Notation() };
+  });
+  return { sheets: sheets, names: names };
 }
 
 /** Called from the pop-up as you move through the list: jump to that range. */
 function goTo(sheetName, a1) {
   var sheet = SpreadsheetApp.getActive().getSheetByName(sheetName);
   if (!sheet) return;
-  sheet.getRange(a1).activate();
-}
-
-function buildTrace_(mode, cell) {
-  var sheet = cell.getSheet();
-  var self = {
-    addr: sheet.getName() + '!' + cell.getA1Notation(),
-    sheet: sheet.getName(), a1: cell.getA1Notation(),
-    value: cell.getDisplayValue(), formula: cell.getFormula() || String(cell.getValue()),
-    hiStart: -1, hiText: ''
-  };
-  var rows = mode === 'Precedents' ? precedentRows_(cell) : dependentRows_(cell);
-  rows.unshift(self);
-  return { mode: mode, title: mode + ' of ' + self.addr, rows: rows };
-}
-
-function namedRangeMap_(ss) {
-  var map = {};
-  ss.getNamedRanges().forEach(function (nr) { map[nr.getName().toUpperCase()] = nr.getRange(); });
-  return map;
+  var rng;
+  try { rng = sheet.getRange(a1); }
+  catch (e) { rng = boundsToRange_(sheet, parseBounds(a1)); }
+  if (rng) rng.activate();
 }
 
 /** Turns bounds (possibly open-ended) into a concrete range on that sheet. */
 function boundsToRange_(sheet, b) {
+  if (!b) return null;
   var r2 = Math.min(b.r2, sheet.getMaxRows()), c2 = Math.min(b.c2, sheet.getMaxColumns());
   if (b.r1 > r2 || b.c1 > c2) return null;
   return sheet.getRange(b.r1, b.c1, r2 - b.r1 + 1, c2 - b.c1 + 1);
-}
-
-function precedentRows_(cell) {
-  var formula = cell.getFormula();
-  if (!formula) return [];
-  var ss = SpreadsheetApp.getActive();
-  var host = cell.getSheet();
-  var names = null;
-  var rows = [];
-
-  tokenizeFormula(formula).forEach(function (t) {
-    var row = { addr: t.text, sheet: null, a1: null, value: '', formula: '', hiStart: t.start, hiText: t.text };
-    var rng = null;
-
-    if (t.kind === 'EXTERNAL') {
-      row.value = '(another file)';
-      row.formula = t.text;
-    } else if (t.kind === 'DYNAMIC') {
-      row.value = '(dynamic reference)';
-      row.formula = t.text;
-    } else if (t.kind === 'NAME') {
-      names = names || namedRangeMap_(ss);
-      rng = names[t.name.toUpperCase()];
-      if (!rng) return;                       // not a named range (e.g. a LET variable) - skip it
-      row.addr = t.name + '  (' + rangeLabel_(rng, host) + ')';
-    } else {
-      var sh = t.sheet ? ss.getSheetByName(t.sheet) : host;
-      if (!sh) {
-        row.value = '(sheet not found)';
-      } else {
-        rng = boundsToRange_(sh, parseBounds(t.address));
-        if (!rng) row.value = '(outside the sheet)';
-        else row.addr = rangeLabel_(rng, host);
-      }
-    }
-
-    if (rng) {
-      var first = rng.getCell(1, 1);
-      row.sheet = rng.getSheet().getName();
-      row.a1 = rng.getA1Notation();
-      row.value = first.getDisplayValue() + (rng.getNumRows() * rng.getNumColumns() > 1 ? '  …' : '');
-      row.formula = first.getFormula() || String(first.getValue());
-    }
-    rows.push(row);
-  });
-  return rows;
-}
-
-function rangeLabel_(rng, hostSheet) {
-  var name = rng.getSheet().getName();
-  var prefix = name === hostSheet.getName() ? '' : (/^[A-Za-z_][A-Za-z0-9_]*$/.test(name) ? name : "'" + name + "'") + '!';
-  return prefix + rng.getA1Notation();
-}
-
-function dependentRows_(cell) {
-  var ss = SpreadsheetApp.getActive();
-  var target = cell.getSheet();
-  var tName = target.getName().toUpperCase();
-  var tRow = cell.getRow(), tCol = cell.getColumn();
-
-  var names = {};
-  ss.getNamedRanges().forEach(function (nr) {
-    var r = nr.getRange();
-    names[nr.getName().toUpperCase()] = {
-      sheet: r.getSheet().getName().toUpperCase(),
-      b: { r1: r.getRow(), r2: r.getLastRow(), c1: r.getColumn(), c2: r.getLastColumn() }
-    };
-  });
-
-  var sheets = [target].concat(ss.getSheets().filter(function (s) { return s.getSheetId() !== target.getSheetId(); }));
-  var rows = [];
-
-  sheets.forEach(function (sh) {
-    var shName = sh.getName();
-    var data = sh.getDataRange();
-    var formulas = data.getFormulas();
-    var display = null;
-    for (var r = 0; r < formulas.length; r++) {
-      for (var c = 0; c < formulas[r].length; c++) {
-        var f = formulas[r][c];
-        if (!f) continue;
-        if (sh === target && r + 1 === tRow && c + 1 === tCol) continue;   // the cell itself
-        var hit = findHit_(tokenizeFormula(f), shName, tName, tRow, tCol, names);
-        if (!hit) continue;
-        display = display || data.getDisplayValues();
-        var a1 = colNumToLetters(c + 1) + (r + 1);
-        rows.push({
-          addr: shName + '!' + a1 + (sh.isSheetHidden() ? '  [hidden]' : ''),
-          sheet: shName, a1: a1, value: display[r][c], formula: f,
-          hiStart: hit.start, hiText: hit.text
-        });
-      }
-    }
-  });
-  return rows;
-}
-
-function findHit_(tokens, formulaSheet, tName, tRow, tCol, names) {
-  for (var i = 0; i < tokens.length; i++) {
-    var t = tokens[i];
-    if (t.kind === 'CELL') {
-      var sheetName = (t.sheet || formulaSheet).toUpperCase();
-      if (sheetName === tName && boundsContain(parseBounds(t.address), tRow, tCol)) return t;
-    } else if (t.kind === 'NAME') {
-      var n = names[t.name.toUpperCase()];
-      if (n && n.sheet === tName && boundsContain(n.b, tRow, tCol)) return t;
-    }
-  }
-  return null;
 }
 
 // ---------------------------------------------------------------------------------------
