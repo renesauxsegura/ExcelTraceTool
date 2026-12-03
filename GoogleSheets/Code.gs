@@ -43,10 +43,26 @@ function openTrace_(mode) {
   var range = SpreadsheetApp.getActiveRange();
   if (!range) return;
   var cell = range.getCell(1, 1);
+  var host = cell.getSheet().getName();
+  var ss = SpreadsheetApp.getActive();
+  var names = namedRanges_(ss);
+  // Precedents: read just the sheets this formula points at, so the pop-up opens quickly.
+  // The pop-up then fetches the rest in the background (fullSnapshot) before you drill further.
+  var only = null;
+  if (mode === 'Precedents') {
+    only = {};
+    only[host.toUpperCase()] = true;
+    tokenizeFormula(cell.getFormula()).forEach(function (t) {
+      if (t.kind === 'CELL' && t.sheet) only[t.sheet.toUpperCase()] = true;
+      var n = t.kind === 'NAME' && names[t.name.toUpperCase()];
+      if (n) only[n.sheet.toUpperCase()] = true;
+    });
+  }
   var boot = {
     mode: mode,
-    origin: { sheet: cell.getSheet().getName(), a1: cell.getA1Notation() },
-    snap: snapshot_()
+    origin: { sheet: host, a1: cell.getA1Notation() },
+    partial: !!only,
+    snap: { sheets: readSheets_(ss, only), names: names }
   };
   var t = HtmlService.createTemplateFromFile('TraceDialog');
   t.bootJson = JSON.stringify(boot).replace(/</g, '\\u003c');   // so text like "</script>" in a cell cannot break the page
@@ -55,22 +71,31 @@ function openTrace_(mode) {
   SpreadsheetApp.getUi().showModelessDialog(html, 'Trace');
 }
 
-/**
- * Reads the whole spreadsheet in one go (2 calls per sheet) so the pop-up can do all the
- * tracing itself. Much faster than asking Sheets cell by cell.
- */
-function snapshot_() {
+/** Called from the pop-up right after it opens: the whole spreadsheet, for drilling further. */
+function fullSnapshot() {
   var ss = SpreadsheetApp.getActive();
-  var sheets = ss.getSheets().map(function (sh) {
+  return JSON.stringify({ sheets: readSheets_(ss, null), names: namedRanges_(ss) });
+}
+
+/** Formulas + displayed values of each sheet (2 calls per sheet), or only the sheets in `only`. */
+function readSheets_(ss, only) {
+  var out = [];
+  ss.getSheets().forEach(function (sh) {
+    var name = sh.getName();
+    if (only && !only[name.toUpperCase()]) return;
     var data = sh.getDataRange();
-    return { name: sh.getName(), hidden: sh.isSheetHidden(), f: data.getFormulas(), d: data.getDisplayValues() };
+    out.push({ name: name, hidden: sh.isSheetHidden(), f: data.getFormulas(), d: data.getDisplayValues() });
   });
+  return out;
+}
+
+function namedRanges_(ss) {
   var names = {};
   ss.getNamedRanges().forEach(function (nr) {
     var r = nr.getRange();
     names[nr.getName().toUpperCase()] = { name: nr.getName(), sheet: r.getSheet().getName(), a1: r.getA1Notation() };
   });
-  return { sheets: sheets, names: names };
+  return names;
 }
 
 /** Called from the pop-up as you move through the list: jump to that range. */

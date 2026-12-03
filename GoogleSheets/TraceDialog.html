@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
+<meta charset="utf-8">
 <base target="_top">
 <style>
   * { box-sizing: border-box; }
@@ -39,6 +40,9 @@
   var sel = 0;
   var navTimer = null;
   var enlarged = false;
+  var full = !boot.partial;   // false until the rest of the spreadsheet has arrived
+  var pendingDrill = null;    // a drill-in waiting for that
+  var goBusy = false, goWant = null;
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -89,10 +93,25 @@
       clearTimeout(navTimer);
       navTimer = setTimeout(function () {
         var r = data.rows[sel];
-        if (r.a1) google.script.run.goTo(r.sheet, r.a1);
-      }, 120);
+        if (r.a1) jumpTo(r.sheet, r.a1);
+      }, 80);
     }
   }
+
+  // Each jump is a ~1 s trip to Google. Only one at a time: while it runs, further key presses
+  // just update the target, and only the latest one is sent next (no backlog, no out-of-order jumps).
+  function jumpTo(sheet, a1) {
+    goWant = { sheet: sheet, a1: a1 };
+    if (!goBusy) sendJump();
+  }
+  function sendJump() {
+    if (!goWant) return;
+    var w = goWant;
+    goWant = null;
+    goBusy = true;
+    google.script.run.withSuccessHandler(jumpDone).withFailureHandler(jumpDone).goTo(w.sheet, w.a1);
+  }
+  function jumpDone() { goBusy = false; sendJump(); }
 
   function retrace(mode, sheet, a1, pushHistory) {
     var d;
@@ -105,6 +124,11 @@
     var r = data.rows[sel];
     if (!r.a1 || sel === 0) return;
     var first = r.a1.split(':')[0];
+    if (!full) {   // the rest of the spreadsheet is still loading - drill as soon as it arrives
+      pendingDrill = [data.mode, r.sheet, first, { sheet: data.rows[0].sheet, a1: data.rows[0].a1 }];
+      document.getElementById('msg').textContent = 'Loading the rest of the spreadsheet…';
+      return;
+    }
     retrace(data.mode, r.sheet, first, { sheet: data.rows[0].sheet, a1: data.rows[0].a1 });
   }
 
@@ -150,6 +174,17 @@
 
   render(tracer.trace(boot.mode, origin.sheet, origin.a1));
   window.focus();
+
+  if (!full) {
+    google.script.run
+      .withSuccessHandler(function (json) {
+        tracer = makeTracer(JSON.parse(json));
+        full = true;
+        if (pendingDrill) { var p = pendingDrill; pendingDrill = null; retrace(p[0], p[1], p[2], p[3]); }
+      })
+      .withFailureHandler(function (e) { document.getElementById('msg').textContent = 'Could not load the spreadsheet: ' + (e.message || e); })
+      .fullSnapshot();
+  }
 </script>
 </body>
 </html>
