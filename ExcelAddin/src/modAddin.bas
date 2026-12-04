@@ -2,7 +2,7 @@ Attribute VB_Name = "modAddin"
 Option Explicit
 
 ' =====================================================================================
-' modAddin - only included in the add-in build (TraceTool.xlam), not in the
+' modAddin - only included in the add-in build (ExcelTracingTool.xlam), not in the
 ' PERSONAL.XLSB install. Holds the ribbon callbacks and the shortcut clean-up that runs
 ' when the add-in is closed or switched off, so un-ticking it leaves Excel's own
 ' shortcuts exactly as they were.

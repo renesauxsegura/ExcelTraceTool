@@ -1,4 +1,4 @@
-# Builds dist\TraceTool.xlam (+ the installer zip) from the VBA source files.
+# Builds dist\ExcelTracingTool.xlam (+ the installer zip ExcelTracingTool.zip) from the VBA source files.
 #   - Tool code comes from the main folder (modTrace, clsRefToken, frmTrace, modBorders, modFill, Module1),
 #     so the add-in and the PERSONAL.XLSB version always share one copy of the code.
 #   - src\modAddin.bas + src\ThisWorkbook.vba add the add-in-only bits; src\customUI14.xml is the ribbon.
@@ -10,7 +10,7 @@ $ErrorActionPreference = 'Stop'
 $here = $PSScriptRoot
 $root = Split-Path $here -Parent
 $dist = Join-Path $here 'dist'
-$xlam = Join-Path $dist 'TraceTool.xlam'
+$xlam = Join-Path $dist 'ExcelTracingTool.xlam'
 $tmp  = Join-Path $env:TEMP ('TraceToolBuild_' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Force $dist, $tmp | Out-Null
 if (Test-Path $xlam) { Remove-Item $xlam -Force }
@@ -38,7 +38,7 @@ try {
     $xl.EnableEvents = $false
     $wb = $xl.Workbooks.Add()
     $vbp = $wb.VBProject
-    $vbp.Name = 'TraceTool'   # unique project name (never the ambiguous default "VBAProject")
+    $vbp.Name = 'ExcelTracingTool'   # unique project name (never the ambiguous default "VBAProject")
     foreach ($f in $imports) { [void]$vbp.VBComponents.Import($f) }
     $thisWb = $vbp.VBComponents.Item($wb.CodeName)
     $thisWb.CodeModule.AddFromString([IO.File]::ReadAllText((Join-Path $here 'src\ThisWorkbook.vba')))
@@ -46,7 +46,7 @@ try {
     $names = $vbp.VBComponents | ForEach-Object { $_.Name }
     Write-Host ('Components: ' + ($names -join ', '))
 
-    $wb.Title = 'Trace Tool'
+    $wb.Title = 'ExcelTracingTool'
     $wb.Comments = 'Trace precedents/dependents (Ctrl+Shift+[ / ]), colour coding, number formats and border cycles.'
     $wb.SaveAs($xlam, 55)   # 55 = xlOpenXMLAddIn
     $wb.Close($false)
@@ -94,13 +94,13 @@ Write-Host 'Ribbon added.'
 # --- Package the installer zip people download ---
 # Entries are added one by one with "/" separators (CreateFromDirectory on Windows PowerShell
 # writes "\" paths, which some unzip tools turn into odd file names).
-$zipOut = Join-Path $dist 'TraceTool-Excel.zip'
+$zipOut = Join-Path $dist 'ExcelTracingTool.zip'
 if (Test-Path $zipOut) { Remove-Item $zipOut -Force }
 $files = @(Get-Item $xlam) + @(Get-ChildItem (Join-Path $here 'installer') -File)
 $zip = [IO.Compression.ZipFile]::Open($zipOut, 'Create')
 try {
     foreach ($f in $files) {
-        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, 'TraceTool/' + $f.Name, 'Optimal')
+        [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($zip, $f.FullName, 'ExcelTracingTool/' + $f.Name, 'Optimal')
     }
 }
 finally { $zip.Dispose() }

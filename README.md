@@ -44,14 +44,14 @@ The strip at the top shows the formula with the current reference highlighted.
 For Excel 2016 or later (including Microsoft 365) on **Windows**. It doesn't work on Excel for Mac
 or Excel on the web.
 
-1. Download [`ExcelAddin/dist/TraceTool-Excel.zip`](ExcelAddin/dist/TraceTool-Excel.zip)
+1. Download [`ExcelAddin/dist/ExcelTracingTool.zip`](ExcelAddin/dist/ExcelTracingTool.zip)
    (open the file, then click the download button).
 2. Right-click the zip → **Extract All**.
-3. Open the extracted folder and double-click **Install Trace Tool.cmd**.
+3. Open the extracted folder and double-click **Install ExcelTracingTool.cmd**.
    If Windows warns you, click **More info → Run anyway**.
 4. Restart Excel. A **Trace Tool** tab appears on the ribbon.
 
-To remove it, double-click **Uninstall Trace Tool.cmd**. More detail is in
+To remove it, double-click **Uninstall ExcelTracingTool.cmd**. More detail is in
 `ExcelAddin/installer/READ ME FIRST.txt`.
 
 Prefer not to run an installer? You can import the code into your PERSONAL.XLSB by hand instead;

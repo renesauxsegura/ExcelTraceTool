@@ -1,5 +1,6 @@
-# Trace Tool for Excel - uninstaller (run via "Uninstall Trace Tool.cmd").
-# Stops Excel loading the add-in and deletes the installed copy.
+# ExcelTracingTool - uninstaller (run via "Uninstall ExcelTracingTool.cmd").
+# Stops Excel loading the add-in and deletes the installed copy, including an older
+# version installed under the previous name (TraceTool.xlam).
 
 # -OfficeKey / -AddInsDir exist only so the uninstaller can be tested without touching your real settings.
 param(
@@ -7,11 +8,12 @@ param(
     [string]$AddInsDir = (Join-Path $env:APPDATA 'Microsoft\AddIns')
 )
 $ErrorActionPreference = 'Stop'
-$dest = Join-Path $AddInsDir 'TraceTool.xlam'
+$files = @('ExcelTracingTool.xlam', 'TraceTool.xlam')
+$ours  = '\\(ExcelTracingTool|TraceTool)\.xlam'
 
 Write-Host ''
-Write-Host '  Trace Tool for Excel - uninstaller' -ForegroundColor Cyan
-Write-Host '  ----------------------------------'
+Write-Host '  ExcelTracingTool - uninstaller' -ForegroundColor Cyan
+Write-Host '  ------------------------------'
 
 # 1. Remove the start-up entries, renumbering the rest (Excel stops reading at the first gap)
 $keys = @(Get-ChildItem $OfficeKey -ErrorAction SilentlyContinue |
@@ -20,27 +22,29 @@ $keys = @(Get-ChildItem $OfficeKey -ErrorAction SilentlyContinue |
 foreach ($k in $keys) {
     $props = @((Get-ItemProperty $k).PSObject.Properties | Where-Object { $_.Name -match '^OPEN\d*$' } |
         Sort-Object { if ($_.Name -eq 'OPEN') { 0 } else { [int]$_.Name.Substring(4) + 1 } })
-    if (-not ($props | Where-Object { "$($_.Value)" -like '*TraceTool.xlam*' })) { continue }
-    $keep = @($props | Where-Object { "$($_.Value)" -notlike '*TraceTool.xlam*' } | ForEach-Object { "$($_.Value)" })
+    if (-not ($props | Where-Object { "$($_.Value)" -match $ours })) { continue }
+    $keep = @($props | Where-Object { "$($_.Value)" -notmatch $ours } | ForEach-Object { "$($_.Value)" })
     foreach ($p in $props) { Remove-ItemProperty -Path $k -Name $p.Name }
     for ($i = 0; $i -lt $keep.Count; $i++) {
         $name = if ($i -eq 0) { 'OPEN' } else { "OPEN$i" }
         New-ItemProperty -Path $k -Name $name -Value $keep[$i] -PropertyType String -Force | Out-Null
     }
 }
-Write-Host '  [ok] Excel will no longer load Trace Tool'
+Write-Host '  [ok] Excel will no longer load ExcelTracingTool'
 
-# 2. Delete the installed file (needs Excel closed)
-if (Test-Path $dest) {
+# 2. Delete the installed file(s) (needs Excel closed)
+foreach ($f in $files) {
+    $dest = Join-Path $AddInsDir $f
+    if (-not (Test-Path $dest)) { continue }
     while ($true) {
         try { Remove-Item $dest -Force; break }
         catch {
-            Write-Host '  Excel still has Trace Tool open. Close Excel, then press Enter.' -ForegroundColor Yellow
+            Write-Host '  Excel still has the add-in open. Close Excel, then press Enter.' -ForegroundColor Yellow
             [void](Read-Host)
         }
     }
 }
 Write-Host '  [ok] Removed the add-in file'
 Write-Host ''
-Write-Host '  Done. Trace Tool is uninstalled.' -ForegroundColor Green
+Write-Host '  Done. ExcelTracingTool is uninstalled.' -ForegroundColor Green
 Write-Host ''

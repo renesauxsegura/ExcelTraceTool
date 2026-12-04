@@ -1,9 +1,9 @@
-TRACE TOOL FOR EXCEL (Windows)
-==============================
+EXCELTRACINGTOOL - for Excel on Windows
+=======================================
 
 INSTALL (about 1 minute)
   1. Unzip this folder (right-click the zip > Extract All). Don't run it from inside the zip.
-  2. Double-click "Install Trace Tool.cmd".
+  2. Double-click "Install ExcelTracingTool.cmd".
      - If Windows shows "Windows protected your PC", click "More info" > "Run anyway".
      - If it asks "Do you want to run this file?", click "Run".
   3. Restart Excel. You'll see a new "Trace Tool" tab on the ribbon.
@@ -22,7 +22,7 @@ SHORTCUTS
   Enter to close and stay, the X to close and return to where you started.
 
 UNINSTALL
-  Double-click "Uninstall Trace Tool.cmd" (or File > Options > Add-ins > Go... and untick Trace Tool).
+  Double-click "Uninstall ExcelTracingTool.cmd" (or File > Options > Add-ins > Go... and untick ExcelTracingTool).
 
 NOTES
   - Windows Excel 2016 or later (including Microsoft 365). Not for Excel on Mac or the web.
