@@ -2,7 +2,7 @@ Attribute VB_Name = "modTrace"
 Option Explicit
 
 ' =====================================================================================
-' modTrace - Macabacus-style Trace Precedents / Dependents for Excel
+' modTrace - Trace Precedents / Dependents pop-up for Excel
 '
 ' Public entry points (bound to hotkeys in Module1.Auto_Open):
 '   TracePrecedentsHotkey   - Ctrl+Shift+[

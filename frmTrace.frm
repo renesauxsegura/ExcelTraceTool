@@ -218,7 +218,7 @@ End Sub
 
 ' Shows, just above the list, the formula whose piece the highlighted row corresponds to -
 ' with that piece picked out in bold/blue - so arrowing through rows visibly tracks movement
-' through the formula, the way Macabacus's own trace popup does.
+' through the formula.
 '
 ' Precedents: the formula is always the ORIGINAL cell's (row 0, "SELF") - it never changes as
 '             you arrow through, only which piece is highlighted does, since RawOrder/DisplayText

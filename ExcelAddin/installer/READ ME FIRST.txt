@@ -27,3 +27,5 @@ NOTES
   - Meant for personal computers. Company laptops often block add-ins with macros.
   - If you already installed the older version into PERSONAL.XLSB, remove those modules
     (or skip this installer) so the two copies don't both grab the same shortcuts.
+  - Free to use and share (MIT licence). Provided as is, with no warranty: always check
+    your own numbers. Independent project, not affiliated with Microsoft or any other company.

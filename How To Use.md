@@ -15,7 +15,7 @@ Installed in your Personal Macro Workbook (`PERSONAL.XLSB`), so it works in ever
 | **Ctrl+Alt+Shift+→** | Right border cycle |
 | **Ctrl+Alt+Shift+-** | Clear all borders |
 
-The trace shortcuts replace Excel's built-in Ctrl+Shift+{ / Ctrl+Shift+} (select-all-precedents/dependents) — intentional, per your original request. The border shortcuts use the same keys as real Macabacus, plus Top (Ctrl+Alt+Shift+↑), which real Macabacus doesn't have but which I added for symmetry with the other three edges.
+The trace shortcuts replace Excel's built-in Ctrl+Shift+{ / Ctrl+Shift+} (select-all-precedents/dependents) — intentional, per your original request. The border shortcuts are Outside, Bottom, Left, Right and Clear, plus Top (Ctrl+Alt+Shift+↑) for symmetry with the other three edges.
 
 Your existing shortcuts are unaffected: Ctrl+Alt+A (color coding), Ctrl+Shift+1 / 5 / 8 (number/percent/multiple format), Ctrl+, and Ctrl+. (add/remove a decimal).
 
@@ -40,9 +40,9 @@ Each reads the active cell's *current* border on that edge and steps to the next
 | **Esc** | *Doesn't register* — see Known limitations. **Click the ✕ in the pop-up's corner instead**: it does exactly what Esc should (closes the pop-up, returns you to the cell you started from). |
 | **Enlarge / Shrink** button (top-right) | Toggles a larger fixed size, re-centered — useful when formulas or dependent lists run long. Your choice carries over to the next time you open the pop-up, for the rest of the Excel session. |
 
-The pop-up opens centered on the Excel window, at a fixed size (now a bit more compact, Macabacus-style). The first row is always the cell you started from. For precedents, the rows below are listed left-to-right in the order they appear in the formula. Ranges (e.g. `SUM(B4:B20)`) show as one row, not one per cell — and selecting that row highlights all of `B4:B20`, exactly as Excel's own precedent arrows would.
+The pop-up opens centered on the Excel window, at a fixed size (now a bit more compact). The first row is always the cell you started from. For precedents, the rows below are listed left-to-right in the order they appear in the formula. Ranges (e.g. `SUM(B4:B20)`) show as one row, not one per cell — and selecting that row highlights all of `B4:B20`, exactly as Excel's own precedent arrows would.
 
-**Formula tracking strip**: just above the list, a one-line formula preview shows *where* the highlighted row sits — the matching piece shown in **bold blue** — so arrowing up/down visibly tracks movement through the formula, the same way Macabacus's trace popup does.
+**Formula tracking strip**: just above the list, a one-line formula preview shows *where* the highlighted row sits — the matching piece shown in **bold blue** — so arrowing up/down visibly tracks movement through the formula.
 - Tracing **precedents**: this always shows the *original* cell's formula; only which piece is bolded changes as you arrow through rows.
 - Tracing **dependents**: each row is a different cell with its own formula, so the formula shown changes per row, with the piece that references your original cell bolded within it.
 - Selecting the first row (the cell you started from) shows its formula with nothing bolded — there's no "piece" to point at for that one.

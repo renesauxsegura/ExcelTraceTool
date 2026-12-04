@@ -1,6 +1,6 @@
 # Trace Tool
 
-Macabacus-style formula tracing for financial models: a pop-up that lists a cell's
+Keyboard-driven formula tracing for financial models: a pop-up that lists a cell's
 precedents or dependents, jumps to each one as you arrow through, and highlights where you
 are in the formula. It also includes colour coding, finance number formats and border cycles.
 
@@ -61,3 +61,12 @@ powershell -ExecutionPolicy Bypass -File .\ExcelAddin\Build-AddIn.ps1
 ```
 
 This needs "Trust access to the VBA project object model" turned on in Excel's Trust Center.
+
+## Licence and disclaimer
+
+Free to use, change and share under the [MIT licence](LICENSE).
+
+The tool is provided **as is, with no warranty**. It only reads formulas and changes formatting,
+but always check your own model's numbers; the author isn't responsible for errors in models
+built or reviewed with it. This is an independent project, not affiliated with or endorsed by
+Microsoft, Google or any other software company.

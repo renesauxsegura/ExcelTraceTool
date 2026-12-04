@@ -1,8 +1,8 @@
 # Excel Trace Precedents / Dependents + Border Cycles + formatting shortcuts
 
-A Macabacus-style toolkit for Excel: jump to a formula's precedents or dependents with a
+A keyboard-driven toolkit for financial modelling in Excel: jump to a formula's precedents or dependents with a
 keyboard shortcut, in a small pop-up you can arrow through without leaving the keyboard;
-cycle borders the same way real Macabacus does; plus a set of finance-formatting shortcuts
+cycle borders with one shortcut per edge; plus a set of finance-formatting shortcuts
 (font color-coding, number/percent/multiple formats, add/remove a decimal).
 
 | Shortcut | Action |
@@ -95,7 +95,7 @@ between presses (an unrecognized state just restarts the cycle). Each cycle only
 edge(s) it manages — Bottom won't disturb a border Left set. **Ctrl+Alt+Shift+-** clears
 everything regardless of which cycle applied it.
 
-(Top is my own addition for symmetry — real Macabacus only has Outside/Bottom/Left/Right/Clear.)
+(Top is included for symmetry with the other edges.)
 
 ## Using the trace pop-up
 
@@ -108,13 +108,13 @@ everything regardless of which cycle applied it.
 | **Esc** | *Doesn't register* — click the **✕** in the corner instead (same effect: closes and returns you to the cell you started from). This is a genuine Excel limitation on modeless pop-ups, not a bug in this tool. |
 | **Enlarge / Shrink** button (top-right) | Toggles a larger fixed size, re-centered — handy for long formulas or dependent lists. The choice carries over for the rest of the Excel session. |
 
-The pop-up opens centered on the Excel window, at a fixed size (compact, Macabacus-style).
+The pop-up opens centered on the Excel window, at a fixed, compact size.
 First row is always the cell you started from. Ranges (e.g. `SUM(B4:B20)`) show as one row —
 and selecting that row highlights the whole range, exactly as Excel's own precedent arrows would.
 
 **Formula tracking strip**: just above the list, a one-line formula preview bolds (in blue) the
 piece the highlighted row corresponds to, so arrowing up/down visibly tracks movement through
-the formula — same idea as Macabacus's own trace popup. Tracing precedents, this is always the
+the formula. Tracing precedents, this is always the
 *original* cell's formula (only the bolded piece changes); tracing dependents, each row has its
 own formula, with the piece that points back at your original cell bolded within it. The first
 row (your starting cell) shows its formula with nothing bolded. A formula too long to fit gets
