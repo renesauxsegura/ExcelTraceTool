@@ -1,5 +1,8 @@
 # Trace Tool for Google Sheets
 
+> **Experimental, not released.** This version still needs work on speed and reliability.
+> Use the Excel add-in for now.
+
 The Excel Trace Tool, rebuilt for Google Sheets with Apps Script: a trace pop-up for
 precedents and dependents (with the formula strip that highlights where you are), plus
 colour coding and the finance number formats.
