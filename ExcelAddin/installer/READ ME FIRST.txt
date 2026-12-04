@@ -41,6 +41,15 @@ STILL BLOCKED?
        Could you either allow add-ins in my user add-ins folder
        (%APPDATA%\Microsoft\AddIns) as a trusted location, or approve this file?"
 
+PRIVACY AND SECURITY
+  - Makes no internet or network connections, and sends nothing anywhere.
+  - Works only inside the workbook you have open. It never saves, copies or reads your files.
+  - The installer only copies the add-in into your personal add-ins folder and adds it to
+    Excel's list of add-ins to load (a setting under your own Windows account).
+  - The code is open: in Excel press Alt+F11 to read it, or see the source on GitHub.
+  - Only use copies from the original GitHub repository or the shared Drive folder. To check
+    your download is unchanged, compare its fingerprint with the one in the GitHub README:
+    in PowerShell run  Get-FileHash ExcelTracingTool.zip
 SHORTCUTS
   Ctrl+Shift+[         Trace precedents
   Ctrl+Shift+]         Trace dependents

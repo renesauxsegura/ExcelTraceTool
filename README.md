@@ -72,6 +72,41 @@ Full steps are in [`ExcelAddin/installer/READ ME FIRST.txt`](ExcelAddin/installe
 Prefer not to run an installer? You can import the code into your PERSONAL.XLSB by hand instead;
 see `TraceTool-Share/README.md`.
 
+## Privacy and security
+
+- **No network access.** The tool makes no internet or network connections and sends nothing
+  anywhere. The code contains no web requests, no links, no email and no calls to outside
+  programs. The only Windows components it uses are the built-in text pattern matcher
+  (`VBScript.RegExp`) and list object (`Scripting.Dictionary`), both of which work locally.
+- **Your files stay put.** It works only inside the workbook you have open: it reads formulas,
+  moves the selection, fills formulas and changes formatting. It never saves, copies or reads
+  your workbooks or any other files.
+- **What installing changes.** The add-in file is copied into your personal add-ins folder
+  (`%APPDATA%\Microsoft\AddIns`) and added to Excel's list of add-ins to load, a setting under
+  your own Windows account. The setup file also deletes an older `TraceTool.xlam` there if one
+  exists. Nothing else on the computer is changed, and no administrator rights are used.
+- **Check it yourself.** All the code is in this repository, and the add-in's VBA isn't
+  password-protected: in Excel press **Alt+F11** to read exactly what is running. IT teams can
+  search the code for `http`, `XMLHTTP`, `WinHttp`, `Shell` or `Declare` and find nothing.
+
+### Check your download
+
+Only use copies from this repository or the shared Drive folder. To confirm a file is exactly the
+published one, run this in PowerShell in the folder that holds it and compare the result with the
+table below:
+
+```powershell
+Get-FileHash .\ExcelTracingTool.zip
+```
+
+| File | SHA-256 |
+| --- | --- |
+| `ExcelTracingTool.zip` | `9B3636D5FCB9C8F8554D963F6E05AD0AC80CDD31813E3CF76B5B4E9025ECF80F` |
+| `ExcelTracingTool.xlam` | `80B2691991C11A33E0BD6CA0D34DDC34B81CB11F49A0171790BD3751E9AAD699` |
+| `ExcelTracingTool-Setup.xlam` | `80B2691991C11A33E0BD6CA0D34DDC34B81CB11F49A0171790BD3751E9AAD699` |
+
+(The two `.xlam` files are the same file under two names, so they share a fingerprint.)
+
 ## Folder map
 
 - **Main folder**: the Excel VBA source (`modTrace.bas`, `frmTrace.frm`/`.frx`, `clsRefToken.cls`,
@@ -88,6 +123,11 @@ powershell -ExecutionPolicy Bypass -File .\ExcelAddin\Build-AddIn.ps1
 ```
 
 This needs "Trust access to the VBA project object model" turned on in Excel's Trust Center.
+Every build produces new files, so update the fingerprints under **Check your download** afterwards:
+
+```powershell
+Get-ChildItem .\ExcelAddin\dist -File | Get-FileHash
+```
 
 ## Licence and disclaimer
 
