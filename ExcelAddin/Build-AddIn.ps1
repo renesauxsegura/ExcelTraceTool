@@ -96,7 +96,10 @@ Write-Host 'Ribbon added.'
 # writes "\" paths, which some unzip tools turn into odd file names).
 $zipOut = Join-Path $dist 'ExcelTracingTool.zip'
 if (Test-Path $zipOut) { Remove-Item $zipOut -Force }
-$files = @(Get-Item $xlam) + @(Get-ChildItem (Join-Path $here 'installer') -File)
+# The same add-in under a second name: opening it in Excel installs it (no scripts needed).
+$setup = Join-Path $dist 'ExcelTracingTool-Setup.xlam'
+Copy-Item $xlam $setup -Force
+$files = @(Get-Item $xlam) + @(Get-Item $setup) + @(Get-ChildItem (Join-Path $here 'installer') -File)
 $zip = [IO.Compression.ZipFile]::Open($zipOut, 'Create')
 try {
     foreach ($f in $files) {

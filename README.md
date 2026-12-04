@@ -46,13 +46,28 @@ or Excel on the web.
 
 1. Download [`ExcelAddin/dist/ExcelTracingTool.zip`](ExcelAddin/dist/ExcelTracingTool.zip)
    (open the file, then click the download button).
-2. Right-click the zip → **Extract All**.
-3. Open the extracted folder and double-click **Install ExcelTracingTool.cmd**.
+2. Right-click the zip → **Properties** → tick **Unblock** → OK. Then right-click it →
+   **Extract All**. (Skipping Unblock is the most common reason Excel refuses to run the macros.)
+3. Close Excel, open the extracted folder and double-click **Install ExcelTracingTool.cmd**.
    If Windows warns you, click **More info → Run anyway**.
-4. Restart Excel. A **Trace Tool** tab appears on the ribbon.
+4. Open Excel. A **Trace Tool** tab appears on the ribbon.
 
-To remove it, double-click **Uninstall ExcelTracingTool.cmd**. More detail is in
-`ExcelAddin/installer/READ ME FIRST.txt`.
+To remove it, double-click **Uninstall ExcelTracingTool.cmd**.
+
+### University or work computer?
+
+Managed computers often block `.cmd` installers. A UC Berkeley or company Microsoft 365 licence
+doesn't block add-ins by itself, but device management can. No administrator rights are needed
+for any of these routes:
+
+- **Installer blocked?** Double-click **ExcelTracingTool-Setup.xlam** in the same folder, click
+  **Enable Macros** if asked, then **Yes**. It installs itself from inside Excel.
+- **That's blocked too?** Copy `ExcelTracingTool.xlam` into `%APPDATA%\Microsoft\AddIns`, then in
+  Excel go to File → Options → Add-ins → Manage: Excel Add-ins → **Go…** and tick ExcelTracingTool.
+- **"Macros have been disabled by your administrator"** means your organisation blocks macros
+  by policy. Only IT can allow it. `READ ME FIRST.txt` has a short message you can send them.
+
+Full steps are in [`ExcelAddin/installer/READ ME FIRST.txt`](ExcelAddin/installer/READ%20ME%20FIRST.txt).
 
 Prefer not to run an installer? You can import the code into your PERSONAL.XLSB by hand instead;
 see `TraceTool-Share/README.md`.

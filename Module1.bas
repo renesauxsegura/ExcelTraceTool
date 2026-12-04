@@ -18,6 +18,8 @@ Private m_UndoRange As Range
 Private m_UndoFormats As Variant
 
 Public Sub Auto_Open()
+    ' The add-in's setup copy (ExcelTracingTool-Setup.xlam) only installs; it binds no keys.
+    If LCase$(ThisWorkbook.Name) Like "*setup*" Then Exit Sub
     Dim p As String: p = "'" & ThisWorkbook.Name & "'!"
     Application.OnKey "^%a", p & "ColorCodeCells"
     Application.OnKey "^+1", p & "FormatNumber"

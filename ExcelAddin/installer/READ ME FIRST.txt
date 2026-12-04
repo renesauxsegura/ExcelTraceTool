@@ -1,12 +1,45 @@
 EXCELTRACINGTOOL - for Excel on Windows
 =======================================
 
-INSTALL (about 1 minute)
-  1. Unzip this folder (right-click the zip > Extract All). Don't run it from inside the zip.
-  2. Double-click "Install ExcelTracingTool.cmd".
-     - If Windows shows "Windows protected your PC", click "More info" > "Run anyway".
-     - If it asks "Do you want to run this file?", click "Run".
-  3. Restart Excel. You'll see a new "Trace Tool" tab on the ribbon.
+BEFORE YOU UNZIP (important on university and work computers)
+  Right-click the downloaded zip > Properties > tick "Unblock" (bottom right) > OK.
+  Then right-click it > Extract All. Don't run anything from inside the zip.
+  (Files downloaded from the internet are flagged, and Excel refuses to run their macros
+   until the flag is removed. If there is no "Unblock" box, the file is already fine.)
+
+INSTALL - pick the first route that works for you
+  A. The installer (quickest)
+     1. Excel must be closed.
+     2. Double-click "Install ExcelTracingTool.cmd".
+        If Windows says "Windows protected your PC", click "More info" > "Run anyway".
+     3. Open Excel. You'll see a new "Trace Tool" tab on the ribbon.
+
+  B. From inside Excel (when your computer won't run the installer, e.g. a managed laptop)
+     1. Double-click "ExcelTracingTool-Setup.xlam". Excel opens it.
+     2. If Excel asks about macros, click "Enable Macros" (or "Enable Content").
+     3. Click "Yes" to install. It copies itself into your personal add-ins folder and turns
+        itself on. No administrator rights needed. You can then delete the setup file.
+
+  C. By hand (if A and B are both blocked)
+     1. Copy "ExcelTracingTool.xlam" (not the Setup one).
+     2. In File Explorer, paste  %APPDATA%\Microsoft\AddIns  into the address bar, press Enter,
+        and paste the file there.
+     3. In Excel: File > Options > Add-ins > at the bottom "Manage: Excel Add-ins" > Go...
+        Tick "ExcelTracingTool" > OK. (Not listed? Click "Browse..." and pick the file.)
+
+  Once installed it loads every time Excel starts; there's nothing to enable each time.
+
+STILL BLOCKED?
+  - Red bar "Microsoft has blocked macros from running because the source of this file is
+    untrusted": you skipped the Unblock step. Close Excel, right-click the .xlam file >
+    Properties > Unblock > OK, and try again.
+  - "Macros have been disabled by your administrator", or the Trace Tool tab disappears every
+    time Excel restarts: your organisation blocks macros by policy. Only IT can change that.
+    Send them this:
+      "I'd like to use ExcelTracingTool, an Excel add-in (.xlam, VBA, open source:
+       MIT licence). It only works inside the open workbook and makes no network calls.
+       Could you either allow add-ins in my user add-ins folder
+       (%APPDATA%\Microsoft\AddIns) as a trusted location, or approve this file?"
 
 SHORTCUTS
   Ctrl+Shift+[         Trace precedents
@@ -26,8 +59,7 @@ UNINSTALL
 
 NOTES
   - Windows Excel 2016 or later (including Microsoft 365). Not for Excel on Mac or the web.
-  - Meant for personal computers. Company laptops often block add-ins with macros.
   - If you already installed the older version into PERSONAL.XLSB, remove those modules
-    (or skip this installer) so the two copies don't both grab the same shortcuts.
+    so the two copies don't both grab the same shortcuts.
   - Free to use and share (MIT licence). Provided as is, with no warranty: always check
     your own numbers. Independent project, not affiliated with Microsoft or any other company.

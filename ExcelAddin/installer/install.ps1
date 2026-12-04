@@ -7,7 +7,8 @@
 # -OfficeKey / -AddInsDir exist only so the installer can be tested without touching your real settings.
 param(
     [string]$OfficeKey = 'HKCU:\Software\Microsoft\Office',
-    [string]$AddInsDir = (Join-Path $env:APPDATA 'Microsoft\AddIns')
+    [string]$AddInsDir = (Join-Path $env:APPDATA 'Microsoft\AddIns'),
+    [switch]$SkipExcelCheck
 )
 $ErrorActionPreference = 'Stop'
 $fileName = 'ExcelTracingTool.xlam'
@@ -35,7 +36,15 @@ function Wait-ForExcel([scriptblock]$action, [string]$what) {
     }
 }
 
-# 1. Copy the add-in (retry if an old copy is in use by an open Excel)
+# 0. Excel must be closed: it rewrites its list of start-up add-ins when it exits, which would
+#    undo the registration below.
+while (-not $SkipExcelCheck -and (Get-Process EXCEL -ErrorAction SilentlyContinue)) {
+    Write-Host ''
+    Write-Host '  Please save your work and close Excel (all windows), then press Enter.' -ForegroundColor Yellow
+    [void](Read-Host)
+}
+
+# 1. Copy the add-in (retry if an old copy is still in use)
 New-Item -ItemType Directory -Force $AddInsDir | Out-Null
 Wait-ForExcel { Copy-Item $src $dest -Force } 'the old copy of the add-in'
 Unblock-File $dest
@@ -73,10 +82,6 @@ foreach ($k in $optionKeys) {
 Write-Host '  [ok] Excel will load ExcelTracingTool every time it starts'
 
 Write-Host ''
-if (Get-Process EXCEL -ErrorAction SilentlyContinue) {
-    Write-Host '  Done. Close and reopen Excel to start using it.' -ForegroundColor Green
-} else {
-    Write-Host '  Done. Open Excel and look for the "Trace Tool" tab.' -ForegroundColor Green
-}
+Write-Host '  Done. Open Excel and look for the "Trace Tool" tab.' -ForegroundColor Green
 Write-Host '  Ctrl+Shift+[  trace precedents      Ctrl+Shift+]  trace dependents'
 Write-Host ''
