@@ -14,6 +14,8 @@ SHORTCUTS
   Ctrl+Alt+A           Colour-code inputs (blue) / formulas (black) / other sheets (green) / other files (red)
   Ctrl+Shift+1 / 5 / 8 Number / percent / multiple (0.0x) format
   Ctrl+,  /  Ctrl+.    Add / remove a decimal
+  Ctrl+Shift+R         Fill right, as far as the row above (formulas only, formats kept)
+  Ctrl+Shift+D         Fill down, as far as the column to the left (formulas only, formats kept)
   Ctrl+Alt+Shift+7     Outside border cycle (arrow keys = top/bottom/left/right, "-" = clear)
 
   In the trace pop-up: Up/Down to move (Excel jumps there), Right to drill in, Left to go back,

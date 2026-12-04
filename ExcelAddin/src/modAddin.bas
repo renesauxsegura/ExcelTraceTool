@@ -11,7 +11,7 @@ Option Explicit
 ' Every key Module1.Auto_Open binds - keep in sync with Module1.
 Private Function BoundKeys() As Variant
     BoundKeys = Array("^%a", "^+1", "^+5", "^+8", "^,", "^.", "^{{}", "^{}}", _
-                      "^%+7", "^%+{UP}", "^%+{DOWN}", "^%+{LEFT}", "^%+{RIGHT}", "^%+-")
+                      "^%+7", "^%+{UP}", "^%+{DOWN}", "^%+{LEFT}", "^%+{RIGHT}", "^%+-", "^+r", "^+d")
 End Function
 
 ' Application.OnKey with no procedure hands the key back to Excel's built-in behaviour.
@@ -42,6 +42,9 @@ Public Sub Ribbon_Shortcuts(control As IRibbonControl)
            "   Ctrl+Shift+5         Percent format" & vbLf & _
            "   Ctrl+Shift+8         Multiple format (0.0x)" & vbLf & _
            "   Ctrl+,  /  Ctrl+.    Add / remove a decimal" & vbLf & vbLf & _
+           "Fill (formulas only, formats kept)" & vbLf & _
+           "   Ctrl+Shift+R         Fill right as far as the row above" & vbLf & _
+           "   Ctrl+Shift+D         Fill down as far as the column to the left" & vbLf & vbLf & _
            "Borders (Ctrl+Alt+Shift + ...)" & vbLf & _
            "   7                    Outside border cycle" & vbLf & _
            "   Arrow keys           Top / bottom / left / right cycle" & vbLf & _

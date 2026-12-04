@@ -15,10 +15,17 @@ are in the formula. It also includes colour coding, finance number formats and b
 | **Percent format** `0.0%` | Ctrl+Shift+5 |
 | **Multiple format** `0.0x` | Ctrl+Shift+8 |
 | **Add / remove a decimal** | Ctrl+, / Ctrl+. |
+| **Fill right**: copy the formula right, as far as the row above goes | Ctrl+Shift+R |
+| **Fill down**: copy the formula down, as far as the column to the left goes | Ctrl+Shift+D |
 | **Border cycles**: outside, top, bottom, left, right | Ctrl+Alt+Shift+7 / ↑ / ↓ / ← / → |
 | **Clear borders** | Ctrl+Alt+Shift+- |
 
 Every function is also a button on the **Trace Tool** ribbon tab.
+
+**Fill right / down** copy only the formula, so the cells you fill keep their own formatting.
+With one cell selected, fill right goes as far as the row above (or the row below, if the row
+above is empty there), and fill down as far as the column to the left (or the right). With several
+cells selected, they fill just those cells. Ctrl+Z undoes a fill.
 
 **Inside the trace pop-up:**
 

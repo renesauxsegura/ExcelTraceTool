@@ -18,6 +18,8 @@ cycle borders with one shortcut per edge; plus a set of finance-formatting short
 | **Ctrl+Alt+A** | Wall-Street font color-coding (blue = hard-coded, black = same-sheet formula, green = cross-sheet, red = external link) |
 | **Ctrl+Shift+1 / 5 / 8** | Number / percent / multiple format (zero shows as "-") |
 | **Ctrl+, / Ctrl+.** | Add / remove a decimal place |
+| **Ctrl+Shift+R** | Fill right: copy the formula right as far as the row above goes (formats kept) |
+| **Ctrl+Shift+D** | Fill down: copy the formula down as far as the column to the left goes (formats kept) |
 
 Zero values show as "-" (standard finance convention) in all three number formats, and
 **Ctrl+Z undoes** the format change immediately after pressing any of these.
@@ -45,8 +47,8 @@ because it's a clean, single build from the file on disk every time.
 
 1. Press **Alt+F11** to open the VBA editor.
 2. In the Project pane, find **VBAProject (PERSONAL.XLSB)**, right-click it → **Import File...**
-   — do this five times, once each for `modTrace.bas`, `clsRefToken.cls`, `frmTrace.frm`,
-   `modBorders.bas`, and `Module1.bas`.
+   — do this six times, once each for `modTrace.bas`, `clsRefToken.cls`, `frmTrace.frm`,
+   `modBorders.bas`, `modFill.bas`, and `Module1.bas`.
    (`frmTrace.frx` must stay in the same folder as `frmTrace.frm` — don't move one without the
    other; you don't import it separately, Excel pulls it in automatically.)
 3. Press **Ctrl+S** (choose "Keep current format" if prompted — `.xlsb` is correct).
@@ -56,14 +58,14 @@ Done — every shortcut above is live in every workbook you open.
 
 ### B) You already have your own Auto_Open / macros in PERSONAL.XLSB
 
-Import `modTrace.bas`, `clsRefToken.cls`, `frmTrace.frm`, and `modBorders.bas` exactly as in
-path A — those four are self-contained and can't conflict with anything you already have.
+Import `modTrace.bas`, `clsRefToken.cls`, `frmTrace.frm`, `modBorders.bas` and `modFill.bas` exactly
+as in path A — those five are self-contained and can't conflict with anything you already have.
 
 **Don't import `Module1.bas` directly** — if you already have a module with its own `Auto_Open`,
 importing a second one risks two `Auto_Open` subs in the same project, which Excel does not
 handle predictably. Instead, open `Module1.bas` in Notepad and hand-pick what you want:
 
-- Want the trace tool and border cycles? Add these lines inside your existing `Auto_Open`:
+- Want the trace tool, border cycles and fill right / down? Add these lines inside your existing `Auto_Open`:
   ```vb
   Application.OnKey "^{{}", "'PERSONAL.XLSB'!TracePrecedentsHotkey"
   Application.OnKey "^{}}", "'PERSONAL.XLSB'!TraceDependentsHotkey"
@@ -73,6 +75,8 @@ handle predictably. Instead, open `Module1.bas` in Notepad and hand-pick what yo
   Application.OnKey "^%+{LEFT}", "'PERSONAL.XLSB'!LeftBorderCycle"
   Application.OnKey "^%+{RIGHT}", "'PERSONAL.XLSB'!RightBorderCycle"
   Application.OnKey "^%+-", "'PERSONAL.XLSB'!ClearAllBorders"
+  Application.OnKey "^+r", "'PERSONAL.XLSB'!FillRightSmart"
+  Application.OnKey "^+d", "'PERSONAL.XLSB'!FillDownSmart"
   ```
 - Want the formatting shortcuts too? Also copy the `ColorCodeCells`, `FormatNumber` /
   `FormatPercent` / `FormatMultiple`, `IncreaseDecimal` / `DecreaseDecimal`, and their private

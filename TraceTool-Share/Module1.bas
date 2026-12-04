@@ -40,6 +40,9 @@ Public Sub Auto_Open()
     Application.OnKey "^%+{LEFT}", p & "LeftBorderCycle"
     Application.OnKey "^%+{RIGHT}", p & "RightBorderCycle"
     Application.OnKey "^%+-", p & "ClearAllBorders"
+    ' Fill right / down to match the neighbouring row / column (modFill)
+    Application.OnKey "^+r", p & "FillRightSmart"
+    Application.OnKey "^+d", p & "FillDownSmart"
 End Sub
 
 Public Sub FormatNumber():   ApplyFmt FMT_NUM:  End Sub

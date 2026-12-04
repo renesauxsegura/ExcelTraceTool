@@ -1,5 +1,5 @@
 # Builds dist\TraceTool.xlam (+ the installer zip) from the VBA source files.
-#   - Tool code comes from the main folder (modTrace, clsRefToken, frmTrace, modBorders, Module1),
+#   - Tool code comes from the main folder (modTrace, clsRefToken, frmTrace, modBorders, modFill, Module1),
 #     so the add-in and the PERSONAL.XLSB version always share one copy of the code.
 #   - src\modAddin.bas + src\ThisWorkbook.vba add the add-in-only bits; src\customUI14.xml is the ribbon.
 # Needs: Excel for Windows, and "Trust access to the VBA project object model" switched on
@@ -23,7 +23,7 @@ function Copy-Crlf($src, $dstDir) {
     [IO.File]::WriteAllText($dst, $text, [Text.Encoding]::Default)
     return $dst
 }
-$modules = 'modTrace.bas', 'clsRefToken.cls', 'frmTrace.frm', 'modBorders.bas', 'Module1.bas' |
+$modules = 'modTrace.bas', 'clsRefToken.cls', 'frmTrace.frm', 'modBorders.bas', 'modFill.bas', 'Module1.bas' |
     ForEach-Object { Join-Path $root $_ }
 $modules += Join-Path $here 'src\modAddin.bas'
 Copy-Crlf (Join-Path $root 'frmTrace.frx') $tmp | Out-Null

@@ -22,6 +22,12 @@
           <button id="btnDecDn" label="Remove decimal" imageMso="DecimalsDecrease"
                   screentip="Remove a decimal place (Ctrl+.)" tag="DecreaseDecimal" onAction="Ribbon_Run"/>
         </group>
+        <group id="grpFill" label="Fill">
+          <button id="btnFillR" label="Fill right" imageMso="FillRight"
+                  screentip="Fill formulas right, as far as the row above (Ctrl+Shift+R)" tag="FillRightSmart" onAction="Ribbon_Run"/>
+          <button id="btnFillD" label="Fill down" imageMso="FillDown"
+                  screentip="Fill formulas down, as far as the column to the left (Ctrl+Shift+D)" tag="FillDownSmart" onAction="Ribbon_Run"/>
+        </group>
         <group id="grpBorders" label="Borders">
           <button id="btnBOut" label="Outside" imageMso="BorderOutside"
                   screentip="Outside border cycle (Ctrl+Alt+Shift+7)" tag="OutsideBorderCycle" onAction="Ribbon_Run"/>

@@ -19,6 +19,8 @@ The trace shortcuts replace Excel's built-in Ctrl+Shift+{ / Ctrl+Shift+} (select
 
 Your existing shortcuts are unaffected: Ctrl+Alt+A (color coding), Ctrl+Shift+1 / 5 / 8 (number/percent/multiple format), Ctrl+, and Ctrl+. (add/remove a decimal).
 
+**Fill right / fill down (Ctrl+Shift+R / Ctrl+Shift+D):** click the first formula in a row and press Ctrl+Shift+R to copy it right as far as the row above goes (for example, across the whole timeline). Ctrl+Shift+D copies down as far as the column to the left goes. If that neighbour is empty, the row below (or column to the right) is used instead. With several cells selected, only those are filled. Only formulas and values are copied, so the target cells keep their formatting, and Ctrl+Z undoes the fill.
+
 **Zero values now show as "-"** (standard finance convention) in all three number formats — Ctrl+Shift+1/5/8 and the decimal +/- shortcuts. **Ctrl+Z undoes** the format change immediately after pressing any of these, same as it would for a manual edit.
 
 ## Border cycles
